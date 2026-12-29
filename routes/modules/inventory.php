@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Inventory\AssetActionController;
 use App\Http\Controllers\Inventory\AssetController;
 use App\Http\Controllers\Inventory\CategoryController;
 use App\Http\Controllers\Inventory\ItemController;
@@ -61,6 +62,37 @@ Route::prefix('transfers')->name('transfers.')->whereNumber('transfer')->group(f
     });
 });
 
-Route::get('assets', [AssetController::class, 'index'])->middleware('can:assets.view')->name('assets.index');
+Route::prefix('assets')->name('assets.')->whereNumber(['asset', 'document'])->group(function () {
+    Route::middleware('can:assets.view')->group(function () {
+        Route::get('/', [AssetController::class, 'index'])->name('index');
+        Route::get('{asset}', [AssetController::class, 'show'])->name('show');
+        Route::get('{asset}/documents/{document}', [AssetActionController::class, 'download'])->name('download');
+    });
+
+    Route::middleware('can:assets.manage')->group(function () {
+        Route::get('create', [AssetController::class, 'create'])->name('create');
+        Route::post('/', [AssetController::class, 'store'])->name('store');
+        Route::get('{asset}/edit', [AssetController::class, 'edit'])->name('edit');
+        Route::put('{asset}', [AssetController::class, 'update'])->name('update');
+        Route::post('{asset}/assign', [AssetActionController::class, 'assign'])->name('assign');
+        Route::post('{asset}/return', [AssetActionController::class, 'return'])->name('return');
+        Route::post('{asset}/transfer', [AssetActionController::class, 'transfer'])->name('transfer');
+        Route::post('{asset}/document', [AssetActionController::class, 'document'])->name('document');
+
+        foreach (['assign', 'return', 'transfer', 'document'] as $action) {
+            Route::get("{asset}/$action", [AssetActionController::class, 'create'])->defaults('action', $action)->name("$action.form");
+        }
+    });
+
+    Route::middleware('can:assets.maintain')->group(function () {
+        Route::post('{asset}/maintenance', [AssetActionController::class, 'maintenance'])->name('maintenance');
+        Route::post('{asset}/complete', [AssetActionController::class, 'complete'])->name('complete');
+
+        foreach (['maintenance', 'complete'] as $action) {
+            Route::get("{asset}/$action", [AssetActionController::class, 'create'])->defaults('action', $action)->name("$action.form");
+        }
+    });
+});
+
 Route::get('qr-codes', [QrCodeController::class, 'index'])->middleware('can:qr_codes.view')->name('qr-codes.index');
 Route::get('reports', [ReportController::class, 'index'])->middleware('can:inventory_reports.view')->name('reports.index');

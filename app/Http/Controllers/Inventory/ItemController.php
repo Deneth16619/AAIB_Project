@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Inventory\Concerns\PicksCategory;
 use App\Http\Controllers\Inventory\Concerns\SavesWithAudit;
 use App\Models\Inventory\InventoryItem;
 use App\Models\Inventory\ItemCategory;
@@ -10,14 +11,13 @@ use App\Models\Inventory\StockTransferItem;
 use App\Models\Inventory\StockTransferStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ItemController extends Controller
 {
-    use SavesWithAudit;
+    use PicksCategory, SavesWithAudit;
 
     public function index(Request $request): View
     {
@@ -95,7 +95,7 @@ class ItemController extends Controller
     {
         return view('inventory.items.form', [
             'item' => $item,
-            'categories' => $this->categoryOptions($this->allowedCategories($item)),
+            'categories' => $this->categoryOptions($this->allowedCategories($item->item_category_id)),
         ]);
     }
 
@@ -108,23 +108,10 @@ class ItemController extends Controller
         return $request->validate([
             'code' => ['required', 'string', 'max:30', 'alpha_dash:ascii', Rule::unique('inventory_items')->ignore($item->id)],
             'name' => ['required', 'string', 'max:150'],
-            'item_category_id' => ['required', 'integer', Rule::in($this->allowedCategories($item)->modelKeys())],
+            'item_category_id' => ['required', 'integer', Rule::in($this->allowedCategories($item->item_category_id)->modelKeys())],
             'unit' => ['required', 'string', 'max:20'],
             'reorder_level' => ['required', 'integer', 'min:0', 'max:1000000'],
             'description' => ['nullable', 'string', 'max:1000'],
         ], [], ['item_category_id' => 'category']);
-    }
-
-    /** Active categories, plus the one the item already has. */
-    private function allowedCategories(InventoryItem $item): Collection
-    {
-        return ItemCategory::with('parent')
-            ->where('is_active', true)->orWhere('id', $item->item_category_id)->get();
-    }
-
-    private function categoryOptions(Collection $categories): Collection
-    {
-        return $categories->mapWithKeys(fn (ItemCategory $category) => [$category->id => $category->fullName()])
-            ->sort(SORT_NATURAL | SORT_FLAG_CASE);
     }
 }

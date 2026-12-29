@@ -18,6 +18,7 @@ return [
     'transfers.manage' => ['label' => 'Manage transfers', 'roles' => ['store-keeper']],
     'assets.view' => ['label' => 'View assets', 'roles' => ['office-manager', 'store-keeper', 'technician']],
     'assets.manage' => ['label' => 'Manage assets', 'roles' => ['store-keeper']],
+    'assets.maintain' => ['label' => 'Record asset maintenance', 'roles' => ['store-keeper', 'technician']],
     'qr_codes.view' => ['label' => 'View QR codes', 'roles' => ['store-keeper', 'technician']],
     'qr_codes.manage' => ['label' => 'Manage QR codes', 'roles' => ['store-keeper']],
     'inventory_reports.view' => ['label' => 'View inventory reports', 'roles' => ['office-manager', 'store-keeper']],

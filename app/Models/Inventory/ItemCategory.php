@@ -32,6 +32,11 @@ class ItemCategory extends Model
         return $this->hasMany(InventoryItem::class);
     }
 
+    public function assets(): HasMany
+    {
+        return $this->hasMany(Asset::class);
+    }
+
     /** "Stationery / Paper" for a subcategory, "Stationery" for a main category. */
     public function fullName(): string
     {
