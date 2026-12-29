@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\LoginStatus;
+use App\Enums\RegistrationStatus;
 use App\Models\LoginHistory;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
@@ -51,7 +52,9 @@ class LoginRequest extends FormRequest
             $this->record(LoginStatus::Inactive, $user);
 
             throw ValidationException::withMessages([
-                'email' => 'This account is inactive. Please contact an administrator.',
+                'email' => $user->registration_status === RegistrationStatus::Pending
+                    ? 'This account is waiting for approval by an administrator.'
+                    : 'This account is inactive. Please contact an administrator.',
             ]);
         }
 

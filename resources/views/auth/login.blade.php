@@ -4,6 +4,9 @@
 
 @section('content')
     <h1>Log in</h1>
+    @if (session('status'))
+        <p class="notice mt-3" role="status">{{ session('status') }}</p>
+    @endif
     <form method="POST" action="{{ route('login') }}">
         @csrf
         @error('email')
@@ -15,4 +18,7 @@
         <input id="password" name="password" type="password" autocomplete="current-password" required>
         <button class="btn btn-primary" type="submit">Log in</button>
     </form>
+    @if (App\Support\Settings::get('registration_open'))
+        <p class="mt-4 text-sm">No account yet? <a class="underline underline-offset-4" href="{{ route('register') }}">Create an account</a></p>
+    @endif
 @endsection

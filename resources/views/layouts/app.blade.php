@@ -10,7 +10,7 @@
 <body>
     <div class="shell">
         <aside class="sidebar" id="sidebar">
-            <a class="brand" href="{{ route('dashboard') }}">AAIB <span>Inventory &amp; Ticketing</span></a>
+            <a class="brand" href="{{ route('dashboard') }}">{{ App\Support\Settings::get('organization_name') }} <span>Inventory &amp; Ticketing</span></a>
             <nav aria-label="Main menu">
                 <a class="nav-link" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>Dashboard</a>
                 @foreach ($menu as $section)
@@ -26,7 +26,11 @@
                 <button class="btn md:hidden" type="button" aria-controls="sidebar" aria-expanded="false" data-menu-button>Menu</button>
                 <h1>@yield('title')</h1>
                 <div class="account">
-                    <span>{{ auth()->user()->name }}</span>
+                    @can('profile.edit')
+                        <a class="underline underline-offset-4" href="{{ route('core.profile.edit') }}">{{ auth()->user()->name }}</a>
+                    @else
+                        <span>{{ auth()->user()->name }}</span>
+                    @endcan
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button class="btn" type="submit">Log out</button>

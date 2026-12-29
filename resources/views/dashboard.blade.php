@@ -12,6 +12,8 @@
         </dl>
     </section>
 
+    @include('core.partials.dashboard')
+
     <div class="grid">
         @foreach ($menu as $section)
             <section class="card">
@@ -33,7 +35,7 @@
                 <tbody>
                     @forelse ($recentLogins as $login)
                         <tr>
-                            <td>{{ $login->attempted_at->format('Y-m-d H:i') }}</td>
+                            <td>{{ App\Support\Settings::dateTime($login->attempted_at) }}</td>
                             <td>{{ $login->status->name }}</td>
                             <td>{{ $login->ip_address }}</td>
                         </tr>
