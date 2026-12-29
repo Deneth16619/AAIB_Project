@@ -6,6 +6,7 @@ use App\Http\Controllers\Inventory\ItemController;
 use App\Http\Controllers\Inventory\QrCodeController;
 use App\Http\Controllers\Inventory\ReportController;
 use App\Http\Controllers\Inventory\StockController;
+use App\Http\Controllers\Inventory\StockRequestController;
 use App\Http\Controllers\Inventory\TransferController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,15 @@ Route::middleware('can:stock.view')->group(function () {
 Route::middleware('can:stock.manage')->whereIn('action', ['receive', 'issue', 'adjust'])->group(function () {
     Route::get('stock/{action}', [StockController::class, 'create'])->name('stock.create');
     Route::post('stock/{action}', [StockController::class, 'store'])->name('stock.store');
+});
+
+Route::prefix('stock-requests')->name('stock-requests.')->whereNumber('stockRequest')->group(function () {
+    Route::get('/', [StockRequestController::class, 'index'])->middleware('can:stock_requests.view')->name('index');
+    Route::get('create', [StockRequestController::class, 'create'])->middleware('can:stock_requests.create')->name('create');
+    Route::post('/', [StockRequestController::class, 'store'])->middleware('can:stock_requests.create')->name('store');
+    Route::get('{stockRequest}', [StockRequestController::class, 'show'])->middleware('can:stock_requests.view')->name('show');
+    Route::post('{stockRequest}/decide', [StockRequestController::class, 'decide'])->middleware('can:stock_requests.approve')->name('decide');
+    Route::post('{stockRequest}/issue', [StockRequestController::class, 'issue'])->middleware('can:stock_requests.issue')->name('issue');
 });
 
 Route::get('transfers', [TransferController::class, 'index'])->middleware('can:transfers.view')->name('transfers.index');

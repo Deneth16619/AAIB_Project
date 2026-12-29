@@ -29,20 +29,20 @@ class PermissionTest extends TestCase
             'office manager' => ['office-manager', [
                 'core.users', 'core.offices', 'core.departments', 'core.approvals',
                 'inventory.items', 'inventory.categories', 'inventory.stock', 'inventory.transfers',
-                'inventory.assets', 'inventory.reports',
+                'inventory.assets', 'inventory.reports', 'inventory.stock-requests',
                 ...$tickets, 'ticketing.maintenance', 'ticketing.reports',
             ]],
             'store keeper' => ['store-keeper', [
                 'core.approvals',
                 'inventory.items', 'inventory.categories', 'inventory.stock', 'inventory.transfers',
-                'inventory.assets', 'inventory.qr-codes', 'inventory.reports',
+                'inventory.assets', 'inventory.qr-codes', 'inventory.reports', 'inventory.stock-requests',
                 ...$tickets,
             ]],
             'technician' => ['technician', [
-                'inventory.items', 'inventory.assets', 'inventory.qr-codes',
+                'inventory.items', 'inventory.assets', 'inventory.qr-codes', 'inventory.stock-requests',
                 ...$tickets, 'ticketing.maintenance', 'ticketing.reports',
             ]],
-            'employee' => ['employee', $tickets],
+            'employee' => ['employee', ['inventory.stock-requests', ...$tickets]],
         ];
     }
 
