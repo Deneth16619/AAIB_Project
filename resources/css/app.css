@@ -7,3 +7,61 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+:root {
+    --ink: #18302b;
+    --muted: #586b66;
+    --line: #d8e0dd;
+    --canvas: #f3f6f5;
+    --accent: #0f6b57;
+    --side: #12312a;
+}
+
+@layer components {
+    body { @apply font-sans antialiased; background: var(--canvas); color: var(--ink); }
+    :focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+
+    .shell { @apply min-h-screen md:grid; grid-template-columns: 15rem minmax(0, 1fr); }
+    .sidebar { @apply hidden p-4 md:block md:sticky md:top-0 md:h-screen md:overflow-y-auto; background: var(--side); color: #fff; }
+    .sidebar.is-open { @apply block; }
+    .brand { @apply block text-xl font-semibold; }
+    .brand span { @apply block text-sm font-normal opacity-80; }
+    .sidebar .brand { @apply mb-5 px-3; }
+    .nav-title { @apply mt-5 mb-1 px-3 text-sm; color: #a9c4bc; }
+    .nav-link { @apply block rounded px-3 py-1.5; }
+    .nav-link:hover { background: rgb(255 255 255 / 0.1); }
+    .nav-link[aria-current] { @apply font-semibold; background: #fff; color: var(--side); }
+
+    .topbar { @apply flex flex-wrap items-center gap-3 border-b bg-white px-4 py-3 md:px-8; border-color: var(--line); }
+    .topbar h1 { @apply text-xl font-semibold; }
+    .account { @apply ml-auto flex items-center gap-3 text-sm; }
+    .content { @apply grid gap-5 p-4 md:p-8; }
+    .grid { @apply grid gap-5; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+    .card { @apply rounded-lg border bg-white p-5; border-color: var(--line); }
+    .card h2 { @apply mb-2 text-lg font-semibold; }
+    .card p { color: var(--muted); }
+    .facts { @apply flex flex-wrap gap-x-10 gap-y-3; }
+    .facts dt { @apply text-sm; color: var(--muted); }
+    .links a { @apply inline-block py-0.5 underline underline-offset-4; color: var(--accent); }
+    .notice { @apply rounded border bg-white p-3; border-color: var(--accent); }
+
+    .table-wrap { @apply overflow-x-auto; }
+    table { @apply w-full text-left; }
+    th, td { @apply border-b py-2 pr-4; border-color: var(--line); }
+    th { @apply text-sm font-medium; color: var(--muted); }
+
+    .btn { @apply inline-block cursor-pointer rounded border bg-white px-3 py-1.5 text-sm font-medium; border-color: #9fb0ab; }
+    .btn:hover { background: var(--canvas); }
+    .btn-primary { @apply px-4 py-2 text-base text-white; background: var(--accent); border-color: var(--accent); }
+    .btn-primary:hover { background: #0b5444; }
+    label { @apply mt-4 mb-1 block font-medium; }
+    input { @apply w-full rounded border bg-white px-3 py-2; border-color: #8a9d97; }
+    .form-error { @apply mt-3 rounded p-3; background: #fdecea; color: #8c1d18; }
+
+    .guest { @apply grid min-h-screen place-items-center p-4; }
+    .guest-box { @apply w-full max-w-sm rounded-lg border bg-white p-7; border-color: var(--line); }
+    .guest-box .brand { @apply mb-6; color: var(--accent); }
+    .guest-box h1 { @apply text-2xl font-semibold; }
+    .guest-box .btn { @apply mt-6; }
+    .guest-box form .btn { @apply w-full; }
+}
