@@ -60,8 +60,8 @@ class CategoryController extends Controller
         $active = $request->validate(['is_active' => ['required', 'boolean']])['is_active'];
 
         if (! $active && ($category->children()->where('is_active', true)->exists()
-            || $category->items()->where('is_active', true)->exists())) {
-            return back()->withErrors(['status' => "\"{$category->name}\" still has active subcategories or items. Move or deactivate them first."]);
+            || $category->items()->where('is_active', true)->exists() || $category->assets()->exists())) {
+            return back()->withErrors(['status' => "\"{$category->name}\" still has active subcategories, items or assets. Move or deactivate them first."]);
         }
 
         if ($active && $category->parent && ! $category->parent->is_active) {
