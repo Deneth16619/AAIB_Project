@@ -85,12 +85,12 @@ class ItemsAndCategoriesTest extends TestCase
 
     public function test_deactivated_item_leaves_the_default_list(): void
     {
-        $item = $this->item('PAP-A4');
+        $item = $this->item('MRK-WB');
         $this->patch("/inventory/items/{$item->id}/status", ['is_active' => 0])->assertSessionHasNoErrors();
 
         $this->assertFalse($item->fresh()->is_active);
-        $this->get('/inventory/items')->assertDontSee('A4 paper 80gsm');
-        $this->get('/inventory/items?status=inactive')->assertSee('A4 paper 80gsm');
+        $this->get('/inventory/items')->assertDontSee('Whiteboard marker');
+        $this->get('/inventory/items?status=inactive')->assertSee('Whiteboard marker');
         $this->assertDatabaseHas('audit_logs', ['action' => 'item.deactivated', 'auditable_id' => $item->id]);
     }
 

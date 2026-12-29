@@ -71,6 +71,10 @@ class ItemController extends Controller
     {
         $active = $request->validate(['is_active' => ['required', 'boolean']])['is_active'];
 
+        if (! $active && $item->stock()->where('quantity', '>', 0)->exists()) {
+            return back()->withErrors(['status' => "{$item->code} is still in stock. Issue or adjust it to 0 in every office first."]);
+        }
+
         if ($active && ! $item->category->is_active) {
             return back()->withErrors(['status' => "Activate the category \"{$item->category->name}\" first."]);
         }

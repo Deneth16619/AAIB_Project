@@ -29,7 +29,15 @@ Route::middleware('can:categories.manage')->group(function () {
     Route::patch('categories/{category}/status', [CategoryController::class, 'status'])->name('categories.status');
 });
 
-Route::get('stock', [StockController::class, 'index'])->middleware('can:stock.view')->name('stock.index');
+Route::middleware('can:stock.view')->group(function () {
+    Route::get('stock', [StockController::class, 'index'])->name('stock.index');
+    Route::get('stock/history', [StockController::class, 'history'])->name('stock.history');
+});
+Route::middleware('can:stock.manage')->whereIn('action', ['receive', 'issue', 'adjust'])->group(function () {
+    Route::get('stock/{action}', [StockController::class, 'create'])->name('stock.create');
+    Route::post('stock/{action}', [StockController::class, 'store'])->name('stock.store');
+});
+
 Route::get('transfers', [TransferController::class, 'index'])->middleware('can:transfers.view')->name('transfers.index');
 Route::get('assets', [AssetController::class, 'index'])->middleware('can:assets.view')->name('assets.index');
 Route::get('qr-codes', [QrCodeController::class, 'index'])->middleware('can:qr_codes.view')->name('qr-codes.index');
