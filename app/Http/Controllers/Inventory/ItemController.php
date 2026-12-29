@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Inventory\Concerns\SavesWithAudit;
 use App\Models\Inventory\InventoryItem;
 use App\Models\Inventory\ItemCategory;
+use App\Models\Inventory\StockTransferItem;
+use App\Models\Inventory\StockTransferStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -73,6 +75,11 @@ class ItemController extends Controller
 
         if (! $active && $item->stock()->where('quantity', '>', 0)->exists()) {
             return back()->withErrors(['status' => "{$item->code} is still in stock. Issue or adjust it to 0 in every office first."]);
+        }
+
+        if (! $active && StockTransferItem::where('inventory_item_id', $item->id)
+            ->whereRelation('transfer', 'status', StockTransferStatus::Sent)->exists()) {
+            return back()->withErrors(['status' => "{$item->code} is on its way to another office. Confirm that transfer first."]);
         }
 
         if ($active && ! $item->category->is_active) {

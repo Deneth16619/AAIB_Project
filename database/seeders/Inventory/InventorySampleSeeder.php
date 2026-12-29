@@ -53,7 +53,7 @@ class InventorySampleSeeder extends Seeder
             $this->seedStock();
         }
 
-        $this->call(StockRequestSampleSeeder::class);
+        $this->call([StockRequestSampleSeeder::class, StockTransferSampleSeeder::class]);
     }
 
     private function seedStock(): void

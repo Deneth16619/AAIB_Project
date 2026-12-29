@@ -48,7 +48,19 @@ Route::prefix('stock-requests')->name('stock-requests.')->whereNumber('stockRequ
     Route::post('{stockRequest}/issue', [StockRequestController::class, 'issue'])->middleware('can:stock_requests.issue')->name('issue');
 });
 
-Route::get('transfers', [TransferController::class, 'index'])->middleware('can:transfers.view')->name('transfers.index');
+Route::prefix('transfers')->name('transfers.')->whereNumber('transfer')->group(function () {
+    Route::get('/', [TransferController::class, 'index'])->middleware('can:transfers.view')->name('index');
+    Route::get('{transfer}', [TransferController::class, 'show'])->middleware('can:transfers.view')->name('show');
+
+    Route::middleware('can:transfers.manage')->group(function () {
+        Route::get('create', [TransferController::class, 'create'])->name('create');
+        Route::post('/', [TransferController::class, 'store'])->name('store');
+        Route::post('{transfer}/send', [TransferController::class, 'send'])->name('send');
+        Route::post('{transfer}/receive', [TransferController::class, 'receive'])->name('receive');
+        Route::post('{transfer}/cancel', [TransferController::class, 'cancel'])->name('cancel');
+    });
+});
+
 Route::get('assets', [AssetController::class, 'index'])->middleware('can:assets.view')->name('assets.index');
 Route::get('qr-codes', [QrCodeController::class, 'index'])->middleware('can:qr_codes.view')->name('qr-codes.index');
 Route::get('reports', [ReportController::class, 'index'])->middleware('can:inventory_reports.view')->name('reports.index');
