@@ -4,6 +4,10 @@ namespace Database\Seeders\Inventory;
 
 use App\Models\Inventory\InventoryItem;
 use App\Models\Inventory\ItemCategory;
+use App\Models\Inventory\OfficeStock;
+use App\Models\Inventory\StockTransactionType;
+use App\Models\Office;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
@@ -27,7 +31,44 @@ class InventorySampleSeeder extends Seeder
         ],
     ];
 
+    /** Office code => item code => quantity. */
+    private const STOCK = [
+        'HO' => ['PAP-A4' => 120, 'PAP-A3' => 4, 'PEN-BLU' => 35, 'TON-BLK' => 3, 'MOU-USB' => 14],
+        'KDY' => ['PAP-A4' => 18, 'PEN-BLU' => 12, 'SOAP-HND' => 6],
+    ];
+
     public function run(): void
+    {
+        if (app()->isProduction()) {
+            $this->command?->error('Sample data is not for production.');
+
+            return;
+        }
+
+        $this->call(StaffSampleSeeder::class);
+        $this->seedItems();
+
+        // Only fill an empty stock table, so running this again never adds stock twice.
+        if (OfficeStock::doesntExist()) {
+            $this->seedStock();
+        }
+    }
+
+    private function seedStock(): void
+    {
+        $user = User::where('email', 'storekeeper@aaib.test')->sole();
+
+        foreach (self::STOCK as $officeCode => $quantities) {
+            $office = Office::where('code', $officeCode)->sole();
+
+            foreach ($quantities as $itemCode => $quantity) {
+                $item = InventoryItem::where('code', $itemCode)->sole();
+                OfficeStock::move($office, $item, StockTransactionType::Receive, $quantity, $user, 'Opening stock');
+            }
+        }
+    }
+
+    private function seedItems(): void
     {
         foreach (self::ITEMS as $mainName => $subcategories) {
             $main = ItemCategory::firstOrCreate(['parent_id' => null, 'name' => $mainName]);

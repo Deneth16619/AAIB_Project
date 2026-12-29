@@ -9,6 +9,7 @@ return [
     'categories.manage' => ['label' => 'Manage categories', 'roles' => ['store-keeper']],
     'stock.view' => ['label' => 'View stock', 'roles' => ['office-manager', 'store-keeper']],
     'stock.manage' => ['label' => 'Manage stock', 'roles' => ['store-keeper']],
+    'stock.all_offices' => ['label' => 'Work with stock in every office', 'roles' => []],
     'transfers.view' => ['label' => 'View transfers', 'roles' => ['office-manager', 'store-keeper']],
     'transfers.manage' => ['label' => 'Manage transfers', 'roles' => ['store-keeper']],
     'assets.view' => ['label' => 'View assets', 'roles' => ['office-manager', 'store-keeper', 'technician']],
