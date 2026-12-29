@@ -23,26 +23,26 @@ class PermissionTest extends TestCase
     public static function roles(): array
     {
         // Role => the route names it may open.
-        $tickets = ['ticketing.tickets', 'ticketing.comments', 'ticketing.attachments'];
+        $tickets = ['ticketing.desk', 'ticketing.my-tickets', 'ticketing.tickets', 'ticketing.comments', 'ticketing.attachments'];
 
         return [
             'office manager' => ['office-manager', [
                 'core.users', 'core.offices', 'core.departments', 'core.approvals',
                 'inventory.items', 'inventory.categories', 'inventory.stock', 'inventory.transfers',
-                'inventory.assets', 'inventory.reports', 'inventory.stock-requests',
-                ...$tickets, 'ticketing.maintenance', 'ticketing.reports',
+                'inventory.assets', 'inventory.reports',
+                ...$tickets, 'ticketing.maintenance', 'ticketing.schedules', 'ticketing.reports',
             ]],
             'store keeper' => ['store-keeper', [
                 'core.approvals',
                 'inventory.items', 'inventory.categories', 'inventory.stock', 'inventory.transfers',
-                'inventory.assets', 'inventory.qr-codes', 'inventory.reports', 'inventory.stock-requests',
+                'inventory.assets', 'inventory.qr-codes', 'inventory.reports',
                 ...$tickets,
             ]],
             'technician' => ['technician', [
-                'inventory.items', 'inventory.assets', 'inventory.qr-codes', 'inventory.stock-requests',
-                ...$tickets, 'ticketing.maintenance', 'ticketing.reports',
+                'inventory.items', 'inventory.assets', 'inventory.qr-codes',
+                ...$tickets, 'ticketing.assigned', 'ticketing.maintenance', 'ticketing.schedules', 'ticketing.reports',
             ]],
-            'employee' => ['employee', ['inventory.stock-requests', ...$tickets]],
+            'employee' => ['employee', $tickets],
         ];
     }
 

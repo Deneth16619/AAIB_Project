@@ -65,6 +65,8 @@ Everything else is shared, including the layout, `routes/web.php`, `resources/cs
 
 To record a change in the audit log, call `AuditLog::record('item.updated', $item, $old, $new)`.
 
+The ticketing and maintenance module is described in [docs/ticketing.md](docs/ticketing.md).
+
 ## Tests
 
 ```sh
