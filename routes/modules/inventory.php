@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 // Inventory module. URLs start with /inventory and route names with "inventory."
 
 Route::get('items', [ItemController::class, 'index'])->middleware('can:items.view')->name('items.index');
+Route::get('items/{item}', [ItemController::class, 'show'])->whereNumber('item')->middleware('can:items.view')->name('items.show');
 Route::middleware('can:items.manage')->group(function () {
     Route::get('items/create', [ItemController::class, 'create'])->name('items.create');
     Route::post('items', [ItemController::class, 'store'])->name('items.store');
@@ -95,4 +96,5 @@ Route::prefix('assets')->name('assets.')->whereNumber(['asset', 'document'])->gr
 });
 
 Route::get('qr-codes', [QrCodeController::class, 'index'])->middleware('can:qr_codes.view')->name('qr-codes.index');
+Route::get('qr-codes/labels', [QrCodeController::class, 'labels'])->middleware('can:qr_codes.manage')->name('qr-codes.labels');
 Route::get('reports', [ReportController::class, 'index'])->middleware('can:inventory_reports.view')->name('reports.index');

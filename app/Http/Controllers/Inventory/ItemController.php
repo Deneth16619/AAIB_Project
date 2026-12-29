@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Inventory\Concerns\LimitsToOffice;
 use App\Http\Controllers\Inventory\Concerns\PicksCategory;
 use App\Http\Controllers\Inventory\Concerns\SavesWithAudit;
 use App\Models\Inventory\InventoryItem;
@@ -17,7 +18,7 @@ use Illuminate\View\View;
 
 class ItemController extends Controller
 {
-    use PicksCategory, SavesWithAudit;
+    use LimitsToOffice, PicksCategory, SavesWithAudit;
 
     public function index(Request $request): View
     {
@@ -55,6 +56,16 @@ class ItemController extends Controller
         $this->saveWithAudit($item = new InventoryItem, $this->validated($request, $item), 'item.created');
 
         return to_route('inventory.items.index')->with('status', "Item {$item->code} added.");
+    }
+
+    /** Printed QR codes open this page. */
+    public function show(Request $request, InventoryItem $item): View
+    {
+        return view('inventory.items.show', [
+            'item' => $item->load('category.parent'),
+            'stock' => $item->stock()->with('office')
+                ->whereIn('office_id', $this->officesFor($request->user())->modelKeys())->get()->sortBy('office.name'),
+        ]);
     }
 
     public function edit(InventoryItem $item): View

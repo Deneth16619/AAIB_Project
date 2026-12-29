@@ -23,7 +23,7 @@
                 <tbody>
                     @forelse ($items as $item)
                         <tr>
-                            <td>{{ $item->code }}</td>
+                            <td><a class="underline underline-offset-4" href="{{ route('inventory.items.show', $item) }}">{{ $item->code }}</a></td>
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->category->fullName() }}</td>
                             <td>{{ $item->unit }}</td>
