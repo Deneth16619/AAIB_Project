@@ -97,4 +97,7 @@ Route::prefix('assets')->name('assets.')->whereNumber(['asset', 'document'])->gr
 
 Route::get('qr-codes', [QrCodeController::class, 'index'])->middleware('can:qr_codes.view')->name('qr-codes.index');
 Route::get('qr-codes/labels', [QrCodeController::class, 'labels'])->middleware('can:qr_codes.manage')->name('qr-codes.labels');
-Route::get('reports', [ReportController::class, 'index'])->middleware('can:inventory_reports.view')->name('reports.index');
+Route::middleware('can:inventory_reports.view')->group(function () {
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
+});
