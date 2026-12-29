@@ -52,6 +52,8 @@ class InventorySampleSeeder extends Seeder
         if (OfficeStock::doesntExist()) {
             $this->seedStock();
         }
+
+        $this->call(StockRequestSampleSeeder::class);
     }
 
     private function seedStock(): void

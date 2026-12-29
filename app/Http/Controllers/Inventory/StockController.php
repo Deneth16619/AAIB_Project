@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Inventory\Concerns\HandlesItemLines;
 use App\Http\Controllers\Inventory\Concerns\LimitsToOffice;
 use App\Models\Inventory\InventoryItem;
 use App\Models\Inventory\OfficeStock;
@@ -11,13 +12,12 @@ use App\Models\Inventory\StockTransactionType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StockController extends Controller
 {
-    use LimitsToOffice;
+    use HandlesItemLines, LimitsToOffice;
 
     public function index(Request $request): View
     {
@@ -45,7 +45,7 @@ class StockController extends Controller
         return view('inventory.stock.form', [
             'action' => $action,
             'offices' => $this->officesFor($request->user())->where('is_active', true)->pluck('name', 'id'),
-            'items' => $this->itemOptions(InventoryItem::where('is_active', true)->get()),
+            'items' => $this->activeItemOptions(),
             'officeId' => $request->integer('office') ?: $request->user()->office_id,
             'itemId' => $request->integer('item'),
         ]);
@@ -105,11 +105,5 @@ class StockController extends Controller
             'items' => $this->itemOptions(InventoryItem::all()),
             'types' => collect(StockTransactionType::cases())->mapWithKeys(fn ($type) => [$type->value => $type->label()]),
         ]);
-    }
-
-    private function itemOptions(Collection $items): Collection
-    {
-        return $items->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
-            ->mapWithKeys(fn (InventoryItem $item) => [$item->id => "{$item->name} ({$item->code})"]);
     }
 }
