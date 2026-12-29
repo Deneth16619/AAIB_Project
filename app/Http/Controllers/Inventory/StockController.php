@@ -25,19 +25,23 @@ class StockController extends Controller
         $filters = $request->validate([
             'office' => ['nullable', Rule::in($offices->modelKeys())],
             'q' => ['nullable', 'string', 'max:100'],
+            'low' => ['nullable', 'boolean'],
         ]);
         $office = $offices->find($filters['office'] ?? $request->user()->office_id) ?? $offices->first();
         $search = $filters['q'] ?? null;
+        $onlyLow = (bool) ($filters['low'] ?? false);
+        $lowIds = InventoryItem::lowAt($office?->id)->pluck('id');
 
         $items = InventoryItem::query()
             ->withSum(['stock as quantity' => fn ($stock) => $stock->where('office_id', $office?->id)], 'quantity')
             ->where('is_active', true)
+            ->when($onlyLow, fn ($query) => $query->lowAt($office?->id))
             ->when($search, fn ($query) => $query->where(fn ($query) => $query
                 ->whereLike('name', "%$search%")->orWhereLike('code', "%$search%")))
             ->orderBy('name')->orderBy('id')
             ->paginate(20)->withQueryString();
 
-        return view('inventory.stock.index', compact('offices', 'office', 'items', 'search'));
+        return view('inventory.stock.index', compact('offices', 'office', 'items', 'search', 'onlyLow', 'lowIds'));
     }
 
     public function create(Request $request, StockTransactionType $action): View
